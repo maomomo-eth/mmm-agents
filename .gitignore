@@ -1,0 +1,4 @@
+# Python 和本地系统缓存
+__pycache__/
+*.pyc
+.DS_Store

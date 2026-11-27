@@ -1,0 +1,75 @@
+# 校验生成文件同步、Shell 脚本、换行符与 Markdown 规范
+name: 校验
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 检查生成文件与 src/ 同步及体积上限
+        run: bash build.sh --check
+
+      - name: Shell 语法检查
+        run: |
+          bash -n build.sh
+          bash -n deploy-agents.sh
+
+      - name: 部署与构建回归
+        # ubuntu-latest 运行 Linux 回归；Windows PowerShell 与 macOS Bash 3.2 实机需手动验证。
+        run: python3 -W error -B -m unittest tests/test_scripts.py
+
+      - name: shellcheck（环境可用时）
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            if command -v sudo >/dev/null 2>&1; then
+              (sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck) \
+                || echo "::warning::使用 sudo 安装 shellcheck 失败"
+            else
+              (apt-get update -qq && apt-get install -y -qq shellcheck) \
+                || echo "::warning::安装 shellcheck 失败"
+            fi
+          fi
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck build.sh deploy-agents.sh
+          else
+            echo "::warning::未能安装 shellcheck，跳过该检查"
+          fi
+
+      - name: 检查 deploy-agents.bat 为 CRLF 换行
+        shell: bash
+        run: |
+          [ -f deploy-agents.bat ] || { echo "缺少 deploy-agents.bat" >&2; exit 1; }
+          if LC_ALL=C grep -n -v $'\r$' deploy-agents.bat; then
+            echo "deploy-agents.bat 存在非 CRLF 换行的行" >&2
+            exit 1
+          fi
+
+      - name: 检查 PowerShell 辅助脚本为 UTF-8 BOM
+        shell: bash
+        run: |
+          [ -f deploy-agents.ps1 ] || { echo "缺少 deploy-agents.ps1" >&2; exit 1; }
+          bom="$(od -An -tx1 -N3 deploy-agents.ps1 | tr -d ' \n')"
+          [ "$bom" = efbbbf ] || { echo "deploy-agents.ps1 必须为 UTF-8 BOM" >&2; exit 1; }
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: markdownlint-cli2
+        run: git ls-files -z '*.md' '*.markdown' | xargs -0 -r npx --yes markdownlint-cli2@0.24.0 --config ".markdownlint.json"
+
+      - name: lint-md
+        run: git ls-files -z '*.md' '*.markdown' | xargs -0 -r npx --yes @lint-md/cli@2.5.1 --config ".lintmdrc"

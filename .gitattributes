@@ -1,0 +1,13 @@
+# 锁定换行符，避免跨平台检出后脚本失效
+* text=auto eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+# Windows cmd 处理 goto / 标签时依赖 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Windows PowerShell 5.1 的中文脚本由编辑器和 CI 保证 UTF-8 BOM
+*.ps1 text eol=lf

@@ -1,0 +1,17 @@
+# Windows 版模块清单：每行一个相对 src/ 的模块路径，按顺序拼接生成 AGENTS-WINDOWS.md
+platform/windows/title.md
+common/communication.md
+common/encoding-core.md
+platform/windows/python-uv.md
+common/encoding-code.md
+platform/windows/shell.md
+platform/windows/dev-dirs.md
+platform/windows/commands.md
+common/git.md
+platform/windows/containers.md
+platform/windows/deps.md
+platform/windows/playwright.md
+common/gpt-image.md
+common/markdown-lint.md
+common/output.md
+platform/windows/codex-api.md

@@ -1,0 +1,18 @@
+# macOS 版模块清单：每行一个相对 src/ 的模块路径，按顺序拼接生成 AGENTS-MAC.md
+platform/mac/title.md
+common/communication.md
+common/encoding-core.md
+common/python-uv-unix.md
+common/encoding-code.md
+platform/mac/shell.md
+common/dev-dirs-unix.md
+platform/mac/commands.md
+common/git.md
+common/deps-unix.md
+platform/mac/deps-homebrew.md
+platform/mac/containers.md
+common/playwright-unix.md
+common/gpt-image.md
+common/markdown-lint.md
+common/output.md
+common/codex-api-unix.md
